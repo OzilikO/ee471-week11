@@ -4,7 +4,6 @@ from django.contrib import admin
 from django.db import models
 from django.utils import timezone
 
-
 # A model = one database table. Each class attribute = one column.
 # Django creates the table from this class via makemigrations + migrate.
 
