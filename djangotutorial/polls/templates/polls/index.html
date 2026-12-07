@@ -4,6 +4,7 @@
 {# {% static %} builds the URL of the CSS file (/static/polls/style.css), so we never hardcode the static path. #}
 <link rel="stylesheet" href="{% static 'polls/style.css' %}">
 
+<h1>Latest Polls </h1>
 {# latest_question_list comes from the view (IndexView). #}
 {% if latest_question_list %}
     <ul>
