@@ -7,7 +7,6 @@ from django.views import generic
 
 from .models import Choice, Question
 
-
 # Generic views: Django already knows how to "show a list of objects" and
 # "show one object", so we only tell it which model/template to use instead
 # of writing the query + render() code by hand like in Part 3.
@@ -27,9 +26,9 @@ class IndexView(generic.ListView):
         """
         # pub_date__lte = "pub_date <= now" -> hides future questions (Part 5).
         # "-pub_date" = newest first; [:5] = SQL LIMIT 5.
-        return Question.objects.filter(pub_date__lte=timezone.now()).order_by("-pub_date")[
-            :5
-        ]
+        return Question.objects.filter(pub_date__lte=timezone.now()).order_by(
+            "-pub_date"
+        )[:5]
 
 
 # DetailView -> fetches ONE Question using the <pk> from the URL

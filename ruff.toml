@@ -1,0 +1,14 @@
+# ruff configuration (used by "ruff check", "ruff format" and the pre-commit hooks).
+
+# Match the Python version used in CI (Python 3.12).
+target-version = "py312"
+line-length = 88
+
+# Never lint/format the local virtual environment.
+extend-exclude = [".venv"]
+
+[lint]
+# RUF012 ("mutable class attributes should be ClassVar") is a false positive
+# for Django: ModelAdmin options like list_display / fieldsets are meant to be
+# plain lists on the class.
+ignore = ["RUF012"]
