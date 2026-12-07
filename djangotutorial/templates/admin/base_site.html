@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% comment %}
+Overrides Django's built-in admin/base_site.html (copied from
+django/contrib/admin/templates/admin/). Because settings.TEMPLATES "DIRS"
+includes BASE_DIR / "templates", Django finds THIS file first and uses it
+instead of the original. Only the header text was changed.
+({% extends %} must stay the very first tag, so this comment comes after it.)
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+{# Changed: header text "Django administration" -> "Polls Administration" #}
+<div id="site-name"><a href="{% url 'admin:index' %}">Polls Administration</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

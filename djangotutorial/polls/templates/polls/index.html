@@ -1,0 +1,18 @@
+{# {% load static %} enables the {% static %} tag in this template. #}
+{% load static %}
+
+{# {% static %} builds the URL of the CSS file (/static/polls/style.css), so we never hardcode the static path. #}
+<link rel="stylesheet" href="{% static 'polls/style.css' %}">
+
+{# latest_question_list comes from the view (IndexView). #}
+{% if latest_question_list %}
+    <ul>
+    {% for question in latest_question_list %}
+        {# {% url %} builds the link from the URL name "polls:detail" -> /polls/<id>/, so no hardcoded URLs. #}
+        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+    {% endfor %}
+    </ul>
+{% else %}
+    {# Shown when there are no questions in the database. #}
+    <p>No polls are available.</p>
+{% endif %}

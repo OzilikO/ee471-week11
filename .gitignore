@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local database (contains the admin password hash)
+db.sqlite3
+
+# Node (semantic-release, if run locally)
+node_modules/

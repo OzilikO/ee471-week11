@@ -1,0 +1,13 @@
+/* Static file: served as-is (not processed by Django templates).
+   Loaded by index.html through {% static 'polls/style.css' %}. */
+
+/* Make the question links on the index page green. */
+li a {
+    color: green;
+}
+
+/* Background image. {% static %} can't be used inside a .css file, so we
+   use a path RELATIVE to this file: polls/static/polls/images/background.png */
+body {
+    background: white url("images/background.png") no-repeat;
+}
