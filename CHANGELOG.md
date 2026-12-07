@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.0](https://github.com/OzilikO/ee471-week11/compare/v2.0.0...v2.1.0) (2026-12-07)
+
+### Features
+
+* add heading to polls index page ([4fa3119](https://github.com/OzilikO/ee471-week11/commit/4fa31196ed1ca932fa1f160e856f07a2444161f3))
+
 ## [2.0.0](https://github.com/OzilikO/ee471-week11/compare/v1.1.0...v2.0.0) (2026-12-07)
 
 ### ⚠ BREAKING CHANGES
