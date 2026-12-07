@@ -1,0 +1,126 @@
+# Continuous Deployment to localhost.
+# After "CI Semantic Versioning" finishes successfully on main, this workflow
+# runs on OUR OWN machine (self-hosted runner) and deploys the new version of
+# the Django app to http://127.0.0.1:8000/polls/
+name: CD Localhost
+
+on:
+  # Automatic trigger: when the versioning workflow COMPLETES on main.
+  workflow_run:
+    workflows: ["CI Semantic Versioning"]   # must match that workflow's name
+    types: [completed]
+    branches: [main]
+  # Manual trigger: adds a "Run workflow" button in the Actions tab.
+  workflow_dispatch:
+
+# Never run two deployments at the same time.
+concurrency:
+  group: cd-localhost
+  cancel-in-progress: false
+
+env:
+  # Where the app is deployed (outside the runner's work folder, so the next
+  # checkout never deletes the running app or its database).
+  DEPLOY_DIR: D:\EE\ee471-deploy
+  # Python 3.12 used to create the app's virtual environment.
+  PYTHON_EXE: D:\Anaconda\python.exe
+  PORT: "8000"
+
+defaults:
+  run:
+    # Windows PowerShell; -ExecutionPolicy Bypass lets the step scripts run
+    # even though local script execution is restricted on this PC.
+    shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
+
+jobs:
+  deploy:
+    # workflow_run fires on ANY completion (success or failure):
+    # only deploy when the versioning workflow succeeded (or when started by hand).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: self-hosted   # our local machine, not a GitHub server
+    steps:
+      # 1) PULL the latest code of main (including the release commit with
+      #    the new VERSION) into the runner's work folder.
+      - name: Pull latest code
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # 2) KILL the previously running instance of the app (if any).
+      - name: Stop previous instance
+        run: |
+          $pidFile = "$env:DEPLOY_DIR\server.pid"
+          # a) the process we started last time (its id was saved to server.pid)
+          if (Test-Path $pidFile) {
+            $oldPid = Get-Content $pidFile
+            Stop-Process -Id $oldPid -Force -ErrorAction SilentlyContinue
+            Remove-Item $pidFile
+            Write-Host "Stopped previous server (PID $oldPid)"
+          }
+          # b) any other python process still listening on the port
+          Get-NetTCPConnection -LocalPort $env:PORT -State Listen -ErrorAction SilentlyContinue |
+            ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } |
+            Where-Object { $_.ProcessName -like "python*" } |
+            ForEach-Object { Write-Host "Stopping $($_.ProcessName) (PID $($_.Id))"; Stop-Process -Id $_.Id -Force }
+          Start-Sleep -Seconds 2
+
+      # 3) Copy the new code into the deployment folder.
+      #    /MIR mirrors the folder; db.sqlite3, .git and caches are kept out
+      #    (so the database survives every deployment).
+      - name: Copy code to deployment folder
+        run: |
+          New-Item -ItemType Directory -Force "$env:DEPLOY_DIR\app" | Out-Null
+          robocopy "$env:GITHUB_WORKSPACE" "$env:DEPLOY_DIR\app" /MIR /XD .git .venv __pycache__ /XF db.sqlite3 /NFL /NDL /NJH /NJS
+          # robocopy exit codes 0-7 mean success, 8+ mean failure
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+          exit 0
+
+      # 4) INSTALL dependencies into the app's own virtual environment
+      #    and apply database migrations.
+      - name: Install dependencies and migrate
+        run: |
+          $ErrorActionPreference = "Stop"
+          $venv = "$env:DEPLOY_DIR\venv"
+          if (-not (Test-Path "$venv\Scripts\python.exe")) {
+            & $env:PYTHON_EXE -m venv $venv
+          }
+          & "$venv\Scripts\python.exe" -m pip install --no-cache-dir -q -r "$env:DEPLOY_DIR\app\requirements.txt"
+          if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+          Set-Location "$env:DEPLOY_DIR\app\djangotutorial"
+          & "$venv\Scripts\python.exe" manage.py migrate --noinput
+          if ($LASTEXITCODE -ne 0) { throw "migrate failed" }
+
+      # 5) LAUNCH the new version in the background on localhost:8000.
+      - name: Launch new version
+        run: |
+          # The runner kills processes started by a job when the job ends.
+          # Clearing RUNNER_TRACKING_ID lets the server keep running afterwards.
+          $env:RUNNER_TRACKING_ID = ""
+          $app = "$env:DEPLOY_DIR\app\djangotutorial"
+          $proc = Start-Process -FilePath "$env:DEPLOY_DIR\venv\Scripts\python.exe" `
+            -ArgumentList "manage.py", "runserver", "127.0.0.1:$env:PORT", "--noreload" `
+            -WorkingDirectory $app -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput "$env:DEPLOY_DIR\server.log" `
+            -RedirectStandardError "$env:DEPLOY_DIR\server-error.log"
+          $proc.Id | Set-Content "$env:DEPLOY_DIR\server.pid"
+          Write-Host "Server started (PID $($proc.Id))"
+
+      # 6) Check that the deployed app answers, and show the deployed version.
+      - name: Health check
+        run: |
+          $url = "http://127.0.0.1:$env:PORT/polls/"
+          $ok = $false
+          foreach ($i in 1..20) {
+            try {
+              $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 3
+              if ($r.StatusCode -eq 200) { $ok = $true; break }
+            } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $ok) {
+            Get-Content "$env:DEPLOY_DIR\server-error.log" -ErrorAction SilentlyContinue
+            throw "App did not respond at $url"
+          }
+          $version = (Get-Content "$env:DEPLOY_DIR\app\VERSION").Trim()
+          Write-Host "Version $version is live at $url"
+          # Shown on the run's Summary page on GitHub.
+          "## Deployed version $version`nApp running at $url" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
