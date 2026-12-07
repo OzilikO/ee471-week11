@@ -93,17 +93,19 @@ jobs:
       # 5) LAUNCH the new version in the background on localhost:8000.
       - name: Launch new version
         run: |
-          # The runner kills processes started by a job when the job ends.
-          # Clearing RUNNER_TRACKING_ID lets the server keep running afterwards.
-          $env:RUNNER_TRACKING_ID = ""
+          # On Windows the runner kills every process a step started as soon
+          # as the step ends. So the server is NOT started as a child of this
+          # step: WMI (Win32_Process.Create) asks Windows itself to start it,
+          # which makes it independent of the runner and it keeps running.
           $app = "$env:DEPLOY_DIR\app\djangotutorial"
-          $proc = Start-Process -FilePath "$env:DEPLOY_DIR\venv\Scripts\python.exe" `
-            -ArgumentList "manage.py", "runserver", "127.0.0.1:$env:PORT", "--noreload" `
-            -WorkingDirectory $app -WindowStyle Hidden -PassThru `
-            -RedirectStandardOutput "$env:DEPLOY_DIR\server.log" `
-            -RedirectStandardError "$env:DEPLOY_DIR\server-error.log"
-          $proc.Id | Set-Content "$env:DEPLOY_DIR\server.pid"
-          Write-Host "Server started (PID $($proc.Id))"
+          $python = "$env:DEPLOY_DIR\venv\Scripts\python.exe"
+          $log = "$env:DEPLOY_DIR\server.log"
+          # cmd /c "... > server.log 2>&1" = run the server, write its output to a log
+          $cmdLine = "cmd.exe /c `"`"$python`" manage.py runserver 127.0.0.1:$env:PORT --noreload > `"$log`" 2>&1`""
+          $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create `
+            -Arguments @{ CommandLine = $cmdLine; CurrentDirectory = $app }
+          if ($result.ReturnValue -ne 0) { throw "Could not start server (code $($result.ReturnValue))" }
+          Write-Host "Server starting in the background..."
 
       # 6) Check that the deployed app answers, and show the deployed version.
       - name: Health check
@@ -117,9 +119,14 @@ jobs:
             } catch { Start-Sleep -Seconds 1 }
           }
           if (-not $ok) {
-            Get-Content "$env:DEPLOY_DIR\server-error.log" -ErrorAction SilentlyContinue
+            Get-Content "$env:DEPLOY_DIR\server.log" -ErrorAction SilentlyContinue
             throw "App did not respond at $url"
           }
+          # Save the id of the python process listening on the port, so the
+          # next deployment can stop exactly this server.
+          $serverPid = (Get-NetTCPConnection -LocalPort $env:PORT -State Listen).OwningProcess | Select-Object -First 1
+          $serverPid | Set-Content "$env:DEPLOY_DIR\server.pid"
+          Write-Host "Server running (PID $serverPid)"
           $version = (Get-Content "$env:DEPLOY_DIR\app\VERSION").Trim()
           Write-Host "Version $version is live at $url"
           # Shown on the run's Summary page on GitHub.
