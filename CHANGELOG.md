@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0](https://github.com/OzilikO/ee471-week11/compare/v1.1.0...v2.0.0) (2026-12-07)
+
+### ⚠ BREAKING CHANGES
+
+* Readme file changed major.
+
+* Merge pull request [#3](https://github.com/OzilikO/ee471-week11/issues/3) from OzilikO/break/readme-file-changed ([f22cca1](https://github.com/OzilikO/ee471-week11/commit/f22cca11c4155659de21b31fe54a9bdfe16a7f86))
+
 ## [1.1.0](https://github.com/OzilikO/ee471-week11/compare/v1.0.1...v1.1.0) (2026-12-07)
 
 ### Features
