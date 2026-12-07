@@ -47,7 +47,9 @@ jobs:
 
       # semantic-release + the plugins used in release.config.js.
       # conventional-changelog-conventionalcommits = the "conventionalcommits"
-      # preset (standard Conventional Commits rules).
+      # preset (standard Conventional Commits rules). Pinned to major 8:
+      # newer majors need conventional-changelog-writer@9, but
+      # semantic-release's release-notes-generator still bundles writer@8.
       - name: Install semantic-release and plugins
         run: >
           npm install --no-save
@@ -55,7 +57,7 @@ jobs:
           @semantic-release/changelog
           @semantic-release/exec
           @semantic-release/git
-          conventional-changelog-conventionalcommits
+          conventional-changelog-conventionalcommits@8
 
       # Run the release. GITHUB_TOKEN is set from our GH_TOKEN secret
       # (Personal Access Token) so the runner can push commits/tags back.
