@@ -147,11 +147,11 @@ class QuestionDetailViewTests(TestCase):
 class HelloApiTests(TestCase):
     def test_hello_with_name(self):
         """
-        GET /api/hello/?name=Ali returns {"message": "Hello, Ali!"}.
+        GET /api/hello/?name=Ozan returns {"message": "Hello, Ozan!"}.
         """
-        response = self.client.get("/api/hello/", {"name": "Ali"})
+        response = self.client.get("/api/hello/", {"name": "Ozan"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"message": "Hello, Ali!"})
+        self.assertEqual(response.json(), {"message": "Hello, Ozan!"})
 
     def test_hello_without_name(self):
         """
