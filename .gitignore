@@ -8,3 +8,7 @@ db.sqlite3
 
 # Node (semantic-release, if run locally)
 node_modules/
+
+# Secrets (API keys, tokens) - never commit
+.env
+*.env
