@@ -141,3 +141,22 @@ class QuestionDetailViewTests(TestCase):
         url = reverse("polls:detail", args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.question_text)
+
+
+# Tests for the HELLO API (/api/hello/?name=...).
+class HelloApiTests(TestCase):
+    def test_hello_with_name(self):
+        """
+        GET /api/hello/?name=Ozan returns {"message": "Hello, Ozan!"}.
+        """
+        response = self.client.get("/api/hello/", {"name": "Ozan"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"message": "Hello, Ozan!"})
+
+    def test_hello_without_name(self):
+        """
+        GET /api/hello/ without a name returns a 400 JSON error.
+        """
+        response = self.client.get("/api/hello/")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.json())

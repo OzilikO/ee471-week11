@@ -17,9 +17,12 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
+from polls import views as polls_views
 
 # Root URLconf: Django checks these patterns top to bottom for every request.
 urlpatterns = [
+    # JSON hello endpoint: GET /api/hello/?name=Ali
+    path("api/hello/", polls_views.hello, name="api-hello"),
     # include(): any URL starting with "polls/" is passed to polls/urls.py
     # (with "polls/" cut off), so the app manages its own URLs.
     path("polls/", include("polls.urls")),
