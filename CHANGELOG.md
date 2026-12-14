@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.1](https://github.com/OzilikO/ee471-week11/compare/v2.1.0...v2.1.1) (2026-12-14)
+
+### Bug Fixes
+
+* ignore .env files so secrets are never committed ([fe0d4cf](https://github.com/OzilikO/ee471-week11/commit/fe0d4cf3f93cb779e81e7d86a9dd0fc5549c5c0e))
+
 ## [2.1.0](https://github.com/OzilikO/ee471-week11/compare/v2.0.0...v2.1.0) (2026-12-07)
 
 ### Features
