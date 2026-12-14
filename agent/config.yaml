@@ -1,0 +1,14 @@
+# Settings used by the agent in ~/.hermes/config.yaml.
+# This is not the full file: everything else keeps the Hermes defaults.
+
+model:
+  provider: "openrouter"
+  default: "meta/muse-ember-1.1:free"
+
+approvals:
+  mode: manual      # always ask before running a dangerous command
+  cron_mode: deny   # default: scheduled jobs cannot run dangerous commands
+
+platforms:
+  telegram:
+    enabled: true   # home_channel is set by sending /sethome to the bot
