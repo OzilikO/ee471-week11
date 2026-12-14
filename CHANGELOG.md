@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.0](https://github.com/OzilikO/ee471-week11/compare/v2.1.1...v2.2.0) (2026-12-14)
+
+### Features
+
+* add GET /api/hello/ endpoint with tests ([5527eaa](https://github.com/OzilikO/ee471-week11/commit/5527eaa5056e9a096d5e939e186b8c1b299f53bd))
+
 ## [2.1.1](https://github.com/OzilikO/ee471-week11/compare/v2.1.0...v2.1.1) (2026-12-14)
 
 ### Bug Fixes
