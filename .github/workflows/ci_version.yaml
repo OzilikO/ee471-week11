@@ -25,13 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Full git history + tags are needed to find the last release tag
-      # and all commits since then. persist-credentials: false so that
-      # semantic-release pushes with OUR token (GH_TOKEN) instead.
+      # and all commits since then.
+      # ssh-key: the release commit and tag are pushed with a deploy key that
+      # only this workflow has. main is protected, and that key is the only
+      # thing allowed to push to it directly.
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       # Node.js environment -> runs semantic-release (a Node tool).
       - name: Set up Node.js
@@ -60,7 +62,8 @@ jobs:
           conventional-changelog-conventionalcommits@8
 
       # Run the release. GITHUB_TOKEN is set from our GH_TOKEN secret
-      # (Personal Access Token) so the runner can push commits/tags back.
+      # (Personal Access Token) and is used for the GitHub API: creating the
+      # release and commenting on released PRs. git pushes use the deploy key.
       - name: Run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
